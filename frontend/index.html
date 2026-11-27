@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StayFinder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">StayFinder <span class="muted">hotel booking</span></div>
+    <div class="settings">
+      <label>API base URL
+        <input id="baseUrl" type="url" placeholder="https://localhost:5001" spellcheck="false">
+      </label>
+      <label class="toggle"><input id="mockMode" type="checkbox"> In-browser mock API</label>
+      <button type="button" id="pingBtn" class="secondary">Test connection</button>
+      <button type="button" id="resetMock" class="link">Reset mock data</button>
+      <span id="connStatus" class="pill"></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="search" role="tab">Find a hotel</button>
+    <button class="tab" data-tab="reservations" role="tab">My reservations <span class="pill">stretch</span></button>
+  </nav>
+
+  <div class="layout">
+    <main>
+      <!-- ============ SEARCH (queries) ============ -->
+      <section id="tab-search" class="tab-panel">
+        <form id="searchForm" class="filters" autocomplete="off">
+          <label>Hotel name <input name="q" placeholder="e.g. Harbor"></label>
+          <label>City <input name="city" placeholder="e.g. Seattle"></label>
+        </form>
+        <div id="hotelResults" class="results"></div>
+        <div id="hotelPager" class="pager"></div>
+
+        <section id="availability" class="card" hidden></section>
+      </section>
+
+      <!-- ============ RESERVATIONS (query + cancel mutation) ============ -->
+      <section id="tab-reservations" class="tab-panel" hidden>
+        <form id="resForm" class="filters" novalidate>
+          <label>Guest email <input name="email" type="email" placeholder="you@example.com"></label>
+          <label>Status
+            <select name="status">
+              <option value="">All</option>
+              <option>Confirmed</option>
+              <option>Cancelled</option>
+            </select>
+          </label>
+          <button type="submit">Load reservations</button>
+        </form>
+        <div id="resResults" class="results"><p class="empty">Enter the email you booked with. (Mock data has bookings for <code>demo@example.com</code>.)<br>Stretch goal: this tab needs <code>GET /api/reservations</code> and <code>POST /api/reservations/{id}/cancel</code>.</p></div>
+        <div id="resPager" class="pager"></div>
+      </section>
+    </main>
+
+    <aside class="card log">
+      <div class="panel-head"><h3>HTTP request log</h3><button id="clearLog" class="link">clear</button></div>
+      <ol id="logList"></ol>
+    </aside>
+  </div>
+
+  <!-- ============ BOOKING DIALOG (create mutation) ============ -->
+  <dialog id="bookDialog">
+    <!-- novalidate on purpose: the backend must enforce validation, not the browser -->
+    <form id="bookForm" novalidate>
+      <h2>Confirm booking</h2>
+      <div id="bookSummary" class="summary"></div>
+      <label class="field">Full name
+        <input name="guestName" autocomplete="name">
+        <small class="field-error" data-for="guestName"></small>
+      </label>
+      <label class="field">Email
+        <input name="guestEmail" type="email" autocomplete="email">
+        <small class="field-error" data-for="guestEmail"></small>
+      </label>
+      <div id="bookError"></div>
+      <div class="actions">
+        <button type="button" class="secondary" id="bookClose">Close</button>
+        <button type="submit" id="bookSubmit">Book now</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="mock-api.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
